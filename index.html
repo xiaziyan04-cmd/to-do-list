@@ -2,17 +2,22 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>日历 To-Do List</title>
+
     <style>
-        /* === 【模块 1：全局变量与基础重置】 === */
+        /* =========================================================
+           模块 1：全局变量与基础样式
+        ========================================================= */
         :root {
             --bg-color: #f6f8fa;
             --card-color: #ffffff;
-            --text-main: #1f2328;       
-            --text-muted: #636c76;      
+            --text-main: #1f2328;
+            --text-muted: #636c76;
             --primary: #4f46e5;
             --border-color: #d0d7de;
+            --danger: #ef4444;
         }
 
         * {
@@ -20,21 +25,27 @@
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
-            user-select: none; 
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
-            overflow-x: hidden; 
+            overflow-x: hidden;
             width: 100vw;
             height: 100vh;
             display: flex;
             flex-direction: column;
         }
 
-        /* === 【模块 2：顶部导航与视图切换器】 === */
+        button {
+            font-family: inherit;
+        }
+
+        /* =========================================================
+           模块 2：顶部导航
+        ========================================================= */
         header {
             background-color: var(--card-color);
             padding: 12px 16px;
@@ -42,69 +53,188 @@
             z-index: 10;
         }
 
-        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .nav-title { font-size: 18px; font-weight: 600; }
-        .nav-btn {
-            background: none; border: 1px solid var(--border-color);
-            padding: 6px 12px; border-radius: 6px;
-            font-size: 14px; cursor: pointer; color: var(--text-main);
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
-        .view-switcher { display: flex; background-color: var(--bg-color); padding: 4px; border-radius: 8px; }
-        .switch-btn {
-            flex: 1; border: none; background: none; padding: 8px;
-            font-size: 14px; font-weight: 500; border-radius: 6px;
-            color: var(--text-muted); transition: all 0.2s ease;
+        .nav-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
         }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .view-switcher {
+            display: flex;
+            background-color: var(--bg-color);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .switch-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
         .switch-btn.active {
-            background-color: var(--card-color); color: var(--primary);
+            background-color: var(--card-color);
+            color: var(--primary);
             box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
 
-        /* === 【模块 3：季视图自定义时间面板】 === */
-        .quarter-picker-panel {
-            display: none; background-color: var(--card-color);
-            padding: 8px 16px; border-bottom: 1px solid var(--border-color);
-            justify-content: space-between; align-items: center; gap: 8px;
+        /* =========================================================
+           模块 3：数据导入导出
+        ========================================================= */
+        .data-tools {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
         }
-        .quarter-picker-panel input { border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 6px; font-size: 13px; }
 
-        /* === 【模块 4：日历主网格视图】 === */
-        main { flex: 1; overflow-y: auto; position: relative; width: 100%; }
-        .view-container { width: 100%; height: 100%; padding: 12px; }
+        .data-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 7px 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .data-btn:active {
+            background: var(--bg-color);
+        }
+
+        #importFileInput {
+            display: none;
+        }
+
+        /* =========================================================
+           模块 4：季视图时间选择
+        ========================================================= */
+        .quarter-picker-panel {
+            display: none;
+            background-color: var(--card-color);
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border-color);
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quarter-picker-panel input {
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        /* =========================================================
+           模块 5：日历
+        ========================================================= */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+            width: 100%;
+        }
+
+        .view-container {
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+        }
 
         .weekday-header {
-            display: grid; grid-template-columns: repeat(7, 1fr);
-            text-align: center; font-size: 12px; color: var(--text-muted);
-            margin-bottom: 8px; font-weight: 600;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
         }
 
         .calendar-grid {
-            display: grid; grid-template-columns: repeat(7, 1fr);
-            gap: 4px; grid-auto-rows: minmax(70px, auto); 
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            grid-auto-rows: minmax(70px, auto);
         }
 
         .day-cell {
-            background-color: var(--card-color); border-radius: 8px; padding: 4px;
-            display: flex; flex-direction: column; justify-content: flex-start;
-            position: relative; border: 1px solid transparent; overflow: hidden; gap: 2px;
+            background-color: var(--card-color);
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            border: 1px solid transparent;
+            overflow: hidden;
+            gap: 2px;
         }
-        .day-cell.other-month { opacity: 0.3; pointer-events: none; }
-        .day-cell.today { border-color: var(--primary); background-color: #f8fafc; }
-        .day-num { font-size: 13px; font-weight: 500; margin-bottom: 2px; text-align: center; }
 
-        /* === 【模块 5：日历格子内事项标签】 === */
-        .item-text-badge {
-            font-size: 9px; padding: 2px 4px; border-radius: 4px;
-            color: #ffffff;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            width: 100%; text-align: left; line-height: 1.2;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1); 
-            text-shadow: 0 1px 1px rgba(0,0,0,0.2); 
+        .day-cell.other-month {
+            opacity: 0.3;
+            pointer-events: none;
         }
-        
-        .item-todo-done { 
-            text-decoration: line-through; opacity: 0.4 !important; 
+
+        .day-cell.today {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .day-num {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        /* =========================================================
+           模块 6：日历格子中的事项
+        ========================================================= */
+        .item-text-badge {
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            text-align: left;
+            line-height: 1.2;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+        }
+
+        .item-todo-done {
+            text-decoration: line-through;
+            opacity: 0.4 !important;
         }
 
         .item-badge-more {
@@ -115,443 +245,2501 @@
             text-shadow: none;
         }
 
-        /* === 【模块 6：底部抽屉交互面板 (Bottom Sheet)】 === */
+        /* =========================================================
+           模块 7：底部抽屉
+        ========================================================= */
         .bottom-sheet-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(0,0,0,0.4); z-index: 999; opacity: 0;
-            pointer-events: none; transition: opacity 0.3s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.4);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
-        .bottom-sheet-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
 
         .bottom-sheet {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background-color: var(--card-color); border-top-left-radius: 16px; border-top-right-radius: 16px;
-            max-height: 80vh; transform: translateY(100%);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-color);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            max-height: 82vh;
+            transform: translateY(100%);
             transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-            z-index: 1000; display: flex; flex-direction: column; padding: 16px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
         }
-        .bottom-sheet.open { transform: translateY(0); }
 
-        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .sheet-title { font-size: 16px; font-weight: 600; }
-        .sheet-close { background: none; border: none; font-size: 20px; color: var(--text-muted); }
-        .sheet-content { flex: 1; overflow-y: auto; margin-bottom: 16px; }
-
-        .item-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bg-color); }
-        .item-left { display: flex; align-items: center; gap: 10px; flex: 1; }
-        .item-text { font-size: 14px; word-break: break-all; user-select: text; }
-        .item-text.done { color: var(--text-muted); text-decoration: line-through; }
-        
-        .type-badge { 
-            font-size: 10px; padding: 2px 6px; border-radius: 4px; 
-            color: #ffffff; text-shadow: 0 1px 1px rgba(0,0,0,0.2);
-            font-weight: bold; 
+        .bottom-sheet.open {
+            transform: translateY(0);
         }
-        .item-delete-btn { background: none; border: none; color: #ef4444; font-size: 12px; padding: 4px; }
 
-        .create-form { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px; }
-        .form-type-selector { display: flex; gap: 8px; }
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sheet-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sheet-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+
+        .sheet-content {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            overscroll-behavior: contain;
+        }
+
+        /* =========================================================
+           模块 8：事项行
+        ========================================================= */
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--bg-color);
+            background: var(--card-color);
+            transition: opacity 0.15s ease;
+        }
+
+        .item-row.dragging {
+            opacity: 0.45;
+        }
+
+        .drag-handle {
+            width: 28px;
+            min-width: 28px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 20px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-click-area {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+            padding: 5px 2px;
+        }
+
+        .item-text {
+            font-size: 14px;
+            word-break: break-all;
+            user-select: text;
+        }
+
+        .item-text.done {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .type-badge {
+            flex-shrink: 0;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #ffffff;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        .item-delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 12px;
+            padding: 8px 4px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           模块 9：编辑/新增表单
+        ========================================================= */
+        .create-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .form-type-selector {
+            display: flex;
+            gap: 8px;
+        }
+
         .form-type-btn {
-            flex: 1; border: 1px solid var(--border-color); background: none;
-            padding: 8px; border-radius: 6px; font-size: 13px; font-weight: 500;
+            flex: 1;
+            border: 1px solid var(--border-color);
+            background: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
         }
-        .form-type-btn.active { background-color: var(--text-main); border-color: var(--text-main); color: #fff; }
-        .form-input { width: 100%; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; font-size: 14px; outline: none; }
-        .form-submit-btn { background-color: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+
+        .form-type-btn.active {
+            background-color: var(--text-main);
+            border-color: var(--text-main);
+            color: #fff;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            user-select: text;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-submit-btn {
+            flex: 1;
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .form-cancel-btn {
+            display: none;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-cancel-btn.visible {
+            display: block;
+        }
+
+        .edit-hint {
+            display: none;
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .edit-hint.visible {
+            display: block;
+        }
     </style>
 </head>
+
 <body>
 
-    <header>
-        <div class="nav-bar">
-            <button class="nav-btn" id="prevBtn">◀</button>
-            <div class="nav-title" id="navTitle">年份 月份</div>
-            <button class="nav-btn" id="nextBtn">▶</button>
-        </div>
-        <div class="view-switcher">
-            <button class="switch-btn active" data-view="month">月</button>
-            <button class="switch-btn" data-view="quarter">季</button>
-        </div>
-    </header>
-
-    <div class="quarter-picker-panel" id="quarterPanel">
-        <div><span style="font-size: 12px; color: var(--text-muted)">始:</span><input type="date" id="qStartInput"></div>
-        <div><span style="font-size: 12px; color: var(--text-muted)">终:</span><input type="date" id="qEndInput"></div>
+<header>
+    <div class="nav-bar">
+        <button class="nav-btn" id="prevBtn">◀</button>
+        <div class="nav-title" id="navTitle">年份 月份</div>
+        <button class="nav-btn" id="nextBtn">▶</button>
     </div>
 
-    <main id="mainContainer">
-        <div class="view-container" id="viewContainer"></div>
-    </main>
-
-    <div class="bottom-sheet-overlay" id="sheetOverlay"></div>
-    <div class="bottom-sheet" id="bottomSheet">
-        <div class="sheet-header">
-            <div class="sheet-title" id="sheetTitle">记录面板</div>
-            <button class="sheet-close" id="sheetClose">✕</button>
-        </div>
-        <div class="sheet-content" id="sheetContent"></div>
-        <div class="create-form">
-            <div class="form-type-selector">
-                <button class="form-type-btn active" data-type="todo">待办 (To-Do)</button>
-                <button class="form-type-btn" data-type="note">笔记 (Note)</button>
-            </div>
-            <input type="text" class="form-input" id="itemInput" placeholder="输入记录内容..." autocomplete="off">
-            <button class="form-submit-btn" id="saveItemBtn">保存</button>
-        </div>
+    <div class="view-switcher">
+        <button class="switch-btn active" data-view="month">月</button>
+        <button class="switch-btn" data-view="quarter">季</button>
     </div>
 
-    <script>
-        // === 【逻辑模块 1：数据状态与有序色彩库】 ===
-        let currentView = 'month';
-        let currentDate = new Date();
-        let db = JSON.parse(localStorage.getItem('calendar_todo_db')) || [];
+    <!-- 数据备份 -->
+    <div class="data-tools">
+        <button class="data-btn" id="exportBtn"> 导出备份</button>
+        <button class="data-btn" id="importBtn"> 导入备份</button>
+    </div>
 
-        // 严格按照你给的数组顺序循环分配颜色
-        const customColors = ['#b62626', '#2626b6', '#3e8026', '#3988d6'];
+    <input type="file"
+           id="importFileInput"
+           accept=".json,application/json">
+</header>
 
-        let currentTargetDateStr = ''; 
-        let quarterStartStr = '';
-        let quarterEndStr = '';
-        
-        let touchStartX = 0;
-        let touchStartY = 0;
+<div class="quarter-picker-panel" id="quarterPanel">
+    <div>
+        <span style="font-size:12px;color:var(--text-muted)">始:</span>
+        <input type="date" id="qStartInput">
+    </div>
 
-        // === 【逻辑模块 2：获取页面元素】 ===
-        const viewContainer = document.getElementById('viewContainer');
-        const navTitle = document.getElementById('navTitle');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const quarterPanel = document.getElementById('quarterPanel');
-        const qStartInput = document.getElementById('qStartInput');
-        const qEndInput = document.getElementById('qEndInput');
-        
-        const sheetOverlay = document.getElementById('sheetOverlay');
-        const bottomSheet = document.getElementById('bottomSheet');
-        const sheetTitle = document.getElementById('sheetTitle');
-        const sheetClose = document.getElementById('sheetClose');
-        const sheetContent = document.getElementById('sheetContent');
-        const itemInput = document.getElementById('itemInput');
-        const saveItemBtn = document.getElementById('saveItemBtn');
+    <div>
+        <span style="font-size:12px;color:var(--text-muted)">终:</span>
+        <input type="date" id="qEndInput">
+    </div>
+</div>
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initDefaultQuarterDates();
-            render();
-            setupEventListeners();
+<main id="mainContainer">
+    <div class="view-container" id="viewContainer"></div>
+</main>
+
+<div class="bottom-sheet-overlay" id="sheetOverlay"></div>
+
+<div class="bottom-sheet" id="bottomSheet">
+
+    <div class="sheet-header">
+        <div class="sheet-title" id="sheetTitle">记录面板</div>
+        <button class="sheet-close" id="sheetClose">✕</button>
+    </div>
+
+    <div class="sheet-content" id="sheetContent"></div>
+
+    <div class="create-form">
+
+        <div class="edit-hint" id="editHint">
+            正在编辑记录
+        </div>
+
+        <div class="form-type-selector">
+            <button class="form-type-btn active" data-type="todo">
+                待办 (To-Do)
+            </button>
+
+            <button class="form-type-btn" data-type="note">
+                笔记 (Note)
+            </button>
+        </div>
+
+        <input
+            type="text"
+            class="form-input"
+            id="itemInput"
+            placeholder="输入记录内容..."
+            autocomplete="off"
+        >
+
+        <div class="form-actions">
+            <button class="form-cancel-btn" id="cancelEditBtn">
+                取消
+            </button>
+
+            <button class="form-submit-btn" id="saveItemBtn">
+                保存
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    /* =========================================================
+       模块 1：数据状态
+    ========================================================= */
+
+    let currentView = 'month';
+    let currentDate = new Date();
+
+    let db = JSON.parse(
+        localStorage.getItem('calendar_todo_db')
+    ) || [];
+
+    const customColors = [
+        '#b62626',
+        '#2626b6',
+        '#3e8026',
+        '#3988d6'
+    ];
+
+    let currentTargetDateStr = '';
+
+    let quarterStartStr = '';
+    let quarterEndStr = '';
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    // 当前正在编辑的记录 ID
+    let editingItemId = null;
+
+    // 拖动状态
+    let draggingRow = null;
+
+
+    /* =========================================================
+       模块 2：DOM
+    ========================================================= */
+
+    const viewContainer =
+        document.getElementById('viewContainer');
+
+    const navTitle =
+        document.getElementById('navTitle');
+
+    const prevBtn =
+        document.getElementById('prevBtn');
+
+    const nextBtn =
+        document.getElementById('nextBtn');
+
+    const quarterPanel =
+        document.getElementById('quarterPanel');
+
+    const qStartInput =
+        document.getElementById('qStartInput');
+
+    const qEndInput =
+        document.getElementById('qEndInput');
+
+    const sheetOverlay =
+        document.getElementById('sheetOverlay');
+
+    const bottomSheet =
+        document.getElementById('bottomSheet');
+
+    const sheetTitle =
+        document.getElementById('sheetTitle');
+
+    const sheetClose =
+        document.getElementById('sheetClose');
+
+    const sheetContent =
+        document.getElementById('sheetContent');
+
+    const itemInput =
+        document.getElementById('itemInput');
+
+    const saveItemBtn =
+        document.getElementById('saveItemBtn');
+
+    const cancelEditBtn =
+        document.getElementById('cancelEditBtn');
+
+    const editHint =
+        document.getElementById('editHint');
+
+    const exportBtn =
+        document.getElementById('exportBtn');
+
+    const importBtn =
+        document.getElementById('importBtn');
+
+    const importFileInput =
+        document.getElementById('importFileInput');
+
+
+    /* =========================================================
+       模块 3：初始化
+    ========================================================= */
+
+    window.addEventListener('DOMContentLoaded', () => {
+
+        normalizeOldData();
+
+        initDefaultQuarterDates();
+
+        render();
+
+        setupEventListeners();
+    });
+
+
+    /* =========================================================
+       模块 4：数据库
+    ========================================================= */
+
+    function saveDB() {
+        localStorage.setItem(
+            'calendar_todo_db',
+            JSON.stringify(db)
+        );
+    }
+
+
+    /*
+       兼容旧版本数据。
+
+       旧版本没有 order。
+       第一次打开新版时，会按照旧版本原来的：
+       Todo → Note → id
+       顺序生成 order。
+    */
+    function normalizeOldData() {
+
+        const dateGroups = {};
+
+        db.forEach(item => {
+
+            if (!dateGroups[item.date]) {
+                dateGroups[item.date] = [];
+            }
+
+            dateGroups[item.date].push(item);
         });
 
-        // === 【逻辑模块 3：核心数据存取与排序工具】 ===
-        function saveDB() {
-            localStorage.setItem('calendar_todo_db', JSON.stringify(db));
-        }
+        Object.keys(dateGroups).forEach(date => {
 
-        // 核心排序逻辑：获取数据时，强制按照 Todo 在前，Note 在后的规则排序
-        // 遇到同类型时，严格按照创建时间（id）排列
-        function queryItemsByDate(dateStr) {
-            let items = db.filter(item => item.date === dateStr);
-            items.sort((a, b) => {
-                if (a.type === 'todo' && b.type === 'note') return -1;
-                if (a.type === 'note' && b.type === 'todo') return 1;
-                return a.id - b.id; 
+            const group = dateGroups[date];
+
+            // 如果这一组已经全部有 order，不修改
+            const alreadyNormalized =
+                group.every(item =>
+                    Number.isFinite(item.order)
+                );
+
+            if (alreadyNormalized) return;
+
+            group.sort((a, b) => {
+
+                if (
+                    a.type === 'todo' &&
+                    b.type === 'note'
+                ) return -1;
+
+                if (
+                    a.type === 'note' &&
+                    b.type === 'todo'
+                ) return 1;
+
+                return a.id - b.id;
             });
-            return items;
-        }
 
-        function initDefaultQuarterDates() {
-            const start = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-            const end = new Date(currentDate.getFullYear(), currentDate.getMonth() + 3, 0);
-            quarterStartStr = formatDateStr(start);
-            quarterEndStr = formatDateStr(end);
-            qStartInput.value = quarterStartStr;
-            qEndInput.value = quarterEndStr;
-        }
-
-        function formatDateStr(date) {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function getDaysInMonth(year, month) {
-            return new Date(year, month + 1, 0).getDate();
-        }
-
-        // === 【逻辑模块 4：日历渲染引擎】 ===
-        function render() {
-            viewContainer.innerHTML = '';
-            
-            const y = currentDate.getFullYear();
-            const m = String(currentDate.getMonth() + 1).padStart(2, '0');
-
-            if (currentView === 'month') {
-                navTitle.textContent = `${y}年 ${m}月`;
-                quarterPanel.style.display = 'none';
-                renderMonthView(currentDate.getFullYear(), currentDate.getMonth(), viewContainer);
-            } else if (currentView === 'quarter') {
-                navTitle.textContent = `季视图自定义`;
-                quarterPanel.style.display = 'flex';
-                renderQuarterView();
-            }
-        }
-
-        function renderMonthView(year, month, targetContainer) {
-            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-            const headerDiv = document.createElement('div');
-            headerDiv.className = 'weekday-header';
-            weekdays.forEach(d => {
-                const sp = document.createElement('span');
-                sp.textContent = d;
-                headerDiv.appendChild(sp);
+            group.forEach((item, index) => {
+                item.order = index;
             });
-            targetContainer.appendChild(headerDiv);
+        });
 
-            const gridDiv = document.createElement('div');
-            gridDiv.className = 'calendar-grid';
+        saveDB();
+    }
 
-            const firstDayIndex = new Date(year, month, 1).getDay();
-            const totalDays = getDaysInMonth(year, month);
-            const prevTotalDays = getDaysInMonth(year, month - 1);
 
-            for (let i = firstDayIndex - 1; i >= 0; i--) {
-                const cell = document.createElement('div');
-                cell.className = 'day-cell other-month';
-                cell.innerHTML = `<div class="day-num">${prevTotalDays - i}</div>`;
-                gridDiv.appendChild(cell);
+    /*
+       新版本：
+       只根据 order 排序。
+
+       因此用户可以自由把 Todo / Note 混合调整位置。
+    */
+    function queryItemsByDate(dateStr) {
+
+        return db
+            .filter(item => item.date === dateStr)
+            .sort((a, b) => {
+
+                const orderA =
+                    Number.isFinite(a.order)
+                    ? a.order
+                    : 999999;
+
+                const orderB =
+                    Number.isFinite(b.order)
+                    ? b.order
+                    : 999999;
+
+                if (orderA !== orderB) {
+                    return orderA - orderB;
+                }
+
+                return a.id - b.id;
+            });
+    }
+
+
+    function getNextOrder(dateStr) {
+
+        const items =
+            queryItemsByDate(dateStr);
+
+        if (!items.length) {
+            return 0;
+        }
+
+        return (
+            Math.max(
+                ...items.map(item =>
+                    Number.isFinite(item.order)
+                        ? item.order
+                        : 0
+                )
+            ) + 1
+        );
+    }
+
+
+    /* =========================================================
+       模块 5：日期工具
+    ========================================================= */
+
+    function initDefaultQuarterDates() {
+
+        const start =
+            new Date(
+                currentDate.getFullYear(),
+                currentDate.getMonth(),
+                1
+            );
+
+        const end =
+            new Date(
+                currentDate.getFullYear(),
+                currentDate.getMonth() + 3,
+                0
+            );
+
+        quarterStartStr =
+            formatDateStr(start);
+
+        quarterEndStr =
+            formatDateStr(end);
+
+        qStartInput.value =
+            quarterStartStr;
+
+        qEndInput.value =
+            quarterEndStr;
+    }
+
+
+    function formatDateStr(date) {
+
+        const y =
+            date.getFullYear();
+
+        const m =
+            String(
+                date.getMonth() + 1
+            ).padStart(2, '0');
+
+        const d =
+            String(
+                date.getDate()
+            ).padStart(2, '0');
+
+        return `${y}-${m}-${d}`;
+    }
+
+
+    function getDaysInMonth(year, month) {
+
+        return new Date(
+            year,
+            month + 1,
+            0
+        ).getDate();
+    }
+
+
+    /* =========================================================
+       模块 6：主渲染
+    ========================================================= */
+
+    function render() {
+
+        viewContainer.innerHTML = '';
+
+        const y =
+            currentDate.getFullYear();
+
+        const m =
+            String(
+                currentDate.getMonth() + 1
+            ).padStart(2, '0');
+
+
+        if (currentView === 'month') {
+
+            navTitle.textContent =
+                `${y}年 ${m}月`;
+
+            quarterPanel.style.display =
+                'none';
+
+            renderMonthView(
+                currentDate.getFullYear(),
+                currentDate.getMonth(),
+                viewContainer
+            );
+
+        } else {
+
+            navTitle.textContent =
+                '季视图自定义';
+
+            quarterPanel.style.display =
+                'flex';
+
+            renderQuarterView();
+        }
+    }
+
+
+    /* =========================================================
+       模块 7：月视图
+    ========================================================= */
+
+    function renderMonthView(
+        year,
+        month,
+        targetContainer
+    ) {
+
+        const weekdays =
+            ['日', '一', '二', '三', '四', '五', '六'];
+
+        const headerDiv =
+            document.createElement('div');
+
+        headerDiv.className =
+            'weekday-header';
+
+
+        weekdays.forEach(d => {
+
+            const sp =
+                document.createElement('span');
+
+            sp.textContent = d;
+
+            headerDiv.appendChild(sp);
+        });
+
+
+        targetContainer.appendChild(headerDiv);
+
+
+        const gridDiv =
+            document.createElement('div');
+
+        gridDiv.className =
+            'calendar-grid';
+
+
+        const firstDayIndex =
+            new Date(
+                year,
+                month,
+                1
+            ).getDay();
+
+        const totalDays =
+            getDaysInMonth(
+                year,
+                month
+            );
+
+        const prevTotalDays =
+            getDaysInMonth(
+                year,
+                month - 1
+            );
+
+
+        /*
+           上个月补位
+        */
+        for (
+            let i = firstDayIndex - 1;
+            i >= 0;
+            i--
+        ) {
+
+            const cell =
+                document.createElement('div');
+
+            cell.className =
+                'day-cell other-month';
+
+            cell.innerHTML =
+                `<div class="day-num">${
+                    prevTotalDays - i
+                }</div>`;
+
+            gridDiv.appendChild(cell);
+        }
+
+
+        const todayStr =
+            formatDateStr(new Date());
+
+
+        /*
+           当前月
+        */
+        for (
+            let d = 1;
+            d <= totalDays;
+            d++
+        ) {
+
+            const cell =
+                document.createElement('div');
+
+            cell.className =
+                'day-cell';
+
+
+            const dateStr =
+                formatDateStr(
+                    new Date(
+                        year,
+                        month,
+                        d
+                    )
+                );
+
+
+            if (dateStr === todayStr) {
+                cell.classList.add('today');
             }
 
-            const todayStr = formatDateStr(new Date());
-            for (let d = 1; d <= totalDays; d++) {
-                const cell = document.createElement('div');
-                cell.className = 'day-cell';
-                
-                const dateStr = formatDateStr(new Date(year, month, d));
-                if (dateStr === todayStr) cell.classList.add('today');
 
-                cell.innerHTML = `<div class="day-num">${d}</div>`;
+            cell.innerHTML =
+                `<div class="day-num">${d}</div>`;
 
-                const items = queryItemsByDate(dateStr);
 
-                if (items.length > 0) {
-                    items.slice(0, 5).forEach((item, index) => {
-                        const textBadge = document.createElement('div');
-                        textBadge.className = 'item-text-badge';
-                        
-                        if (index === 4 && items.length > 5) {
-                            textBadge.classList.add('item-badge-more');
-                            textBadge.textContent = '···';
+            const items =
+                queryItemsByDate(dateStr);
+
+
+            if (items.length > 0) {
+
+                items
+                    .slice(0, 5)
+                    .forEach((item, index) => {
+
+                        const textBadge =
+                            document.createElement('div');
+
+                        textBadge.className =
+                            'item-text-badge';
+
+
+                        if (
+                            index === 4 &&
+                            items.length > 5
+                        ) {
+
+                            textBadge.classList.add(
+                                'item-badge-more'
+                            );
+
+                            textBadge.textContent =
+                                '···';
+
                         } else {
-                            // 核心：不再读写数据库的 color，根据当前列表索引顺序直接动态套用颜色！
-                            textBadge.style.backgroundColor = customColors[index % customColors.length];
-                            textBadge.textContent = item.title;
-                            if (item.completed) {
-                                textBadge.classList.add('item-todo-done');
+
+                            textBadge.style.backgroundColor =
+                                customColors[
+                                    index %
+                                    customColors.length
+                                ];
+
+                            textBadge.textContent =
+                                item.title;
+
+
+                            if (
+                                item.type === 'todo' &&
+                                item.completed
+                            ) {
+
+                                textBadge.classList.add(
+                                    'item-todo-done'
+                                );
                             }
                         }
-                        cell.appendChild(textBadge);
-                    });
-                }
 
-                cell.addEventListener('click', () => openBottomSheet(dateStr));
-                gridDiv.appendChild(cell);
+
+                        cell.appendChild(
+                            textBadge
+                        );
+                    });
             }
-            targetContainer.appendChild(gridDiv);
+
+
+            cell.addEventListener(
+                'click',
+                () =>
+                    openBottomSheet(
+                        dateStr
+                    )
+            );
+
+
+            gridDiv.appendChild(cell);
         }
 
-        function renderQuarterView() {
-            const start = new Date(quarterStartStr);
-            const end = new Date(quarterEndStr);
 
-            if (isNaN(start) || !isNaN(end) && start > end) {
-                viewContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">起止时间设置有误</div>';
-                return;
-            }
+        targetContainer.appendChild(
+            gridDiv
+        );
+    }
 
-            const wrapper = document.createElement('div');
-            wrapper.style.display = 'flex';
-            wrapper.style.flexDirection = 'column';
-            wrapper.style.gap = '20px';
 
-            let iterator = new Date(start.getFullYear(), start.getMonth(), 1);
-            const endMarker = new Date(end.getFullYear(), end.getMonth(), 1);
+    /* =========================================================
+       模块 8：季视图
+    ========================================================= */
 
-            while (iterator <= endMarker) {
-                const monthBlock = document.createElement('div');
-                
-                const title = document.createElement('div');
-                title.style.fontSize = '14px';
-                title.style.fontWeight = '600';
-                title.style.marginBottom = '8px';
-                title.style.textAlign = 'center';
-                title.textContent = `${iterator.getFullYear()}年 ${iterator.getMonth() + 1}月`;
-                monthBlock.appendChild(title);
+    function renderQuarterView() {
 
-                const calContainer = document.createElement('div');
-                renderMonthView(iterator.getFullYear(), iterator.getMonth(), calContainer);
-                
-                const cells = calContainer.querySelectorAll('.day-cell:not(.other-month)');
-                cells.forEach(cell => {
-                    const dNum = cell.querySelector('.day-num').textContent;
-                    const cDateStr = formatDateStr(new Date(iterator.getFullYear(), iterator.getMonth(), parseInt(dNum)));
-                    if (cDateStr < quarterStartStr || cDateStr > quarterEndStr) {
-                        cell.style.opacity = '0.15';
-                        cell.style.pointerEvents = 'none';
+        const start =
+            new Date(quarterStartStr);
+
+        const end =
+            new Date(quarterEndStr);
+
+
+        if (
+            isNaN(start) ||
+            (
+                !isNaN(end) &&
+                start > end
+            )
+        ) {
+
+            viewContainer.innerHTML =
+                `
+                <div style="
+                    text-align:center;
+                    padding:20px;
+                    color:var(--text-muted);
+                ">
+                    起止时间设置有误
+                </div>
+                `;
+
+            return;
+        }
+
+
+        const wrapper =
+            document.createElement('div');
+
+        wrapper.style.display =
+            'flex';
+
+        wrapper.style.flexDirection =
+            'column';
+
+        wrapper.style.gap =
+            '20px';
+
+
+        let iterator =
+            new Date(
+                start.getFullYear(),
+                start.getMonth(),
+                1
+            );
+
+
+        const endMarker =
+            new Date(
+                end.getFullYear(),
+                end.getMonth(),
+                1
+            );
+
+
+        while (
+            iterator <= endMarker
+        ) {
+
+            const year =
+                iterator.getFullYear();
+
+            const month =
+                iterator.getMonth();
+
+
+            const monthBlock =
+                document.createElement('div');
+
+
+            const title =
+                document.createElement('div');
+
+            title.style.fontSize =
+                '14px';
+
+            title.style.fontWeight =
+                '600';
+
+            title.style.marginBottom =
+                '8px';
+
+            title.style.textAlign =
+                'center';
+
+            title.textContent =
+                `${year}年 ${month + 1}月`;
+
+
+            monthBlock.appendChild(
+                title
+            );
+
+
+            const calContainer =
+                document.createElement('div');
+
+
+            renderMonthView(
+                year,
+                month,
+                calContainer
+            );
+
+
+            const cells =
+                calContainer.querySelectorAll(
+                    '.day-cell:not(.other-month)'
+                );
+
+
+            cells.forEach(cell => {
+
+                const dNum =
+                    cell
+                        .querySelector('.day-num')
+                        .textContent;
+
+
+                const cDateStr =
+                    formatDateStr(
+                        new Date(
+                            year,
+                            month,
+                            parseInt(dNum)
+                        )
+                    );
+
+
+                if (
+                    cDateStr <
+                        quarterStartStr ||
+                    cDateStr >
+                        quarterEndStr
+                ) {
+
+                    cell.style.opacity =
+                        '0.15';
+
+                    cell.style.pointerEvents =
+                        'none';
+                }
+            });
+
+
+            monthBlock.appendChild(
+                calContainer
+            );
+
+            wrapper.appendChild(
+                monthBlock
+            );
+
+
+            iterator =
+                new Date(
+                    year,
+                    month + 1,
+                    1
+                );
+        }
+
+
+        viewContainer.appendChild(
+            wrapper
+        );
+    }
+
+
+    /* =========================================================
+       模块 9：打开 / 关闭 Bottom Sheet
+    ========================================================= */
+
+    function openBottomSheet(
+        dateStr
+    ) {
+
+        currentTargetDateStr =
+            dateStr;
+
+        resetEditMode();
+
+
+        sheetTitle.textContent =
+            `${dateStr} 安排`;
+
+        renderSheetItems(
+            dateStr
+        );
+
+
+        sheetOverlay.classList.add(
+            'open'
+        );
+
+        bottomSheet.classList.add(
+            'open'
+        );
+    }
+
+
+    function closeBottomSheet() {
+
+        sheetOverlay.classList.remove(
+            'open'
+        );
+
+        bottomSheet.classList.remove(
+            'open'
+        );
+
+        resetEditMode();
+    }
+
+
+    /* =========================================================
+       模块 10：Bottom Sheet 事项
+    ========================================================= */
+
+    function renderSheetItems(
+        dateStr
+    ) {
+
+        sheetContent.innerHTML = '';
+
+
+        const items =
+            queryItemsByDate(
+                dateStr
+            );
+
+
+        if (
+            items.length === 0
+        ) {
+
+            sheetContent.innerHTML =
+                `
+                <div style="
+                    text-align:center;
+                    color:var(--text-muted);
+                    padding:20px;
+                    font-size:14px;
+                ">
+                    这一天很空闲~
+                </div>
+                `;
+
+            return;
+        }
+
+
+        items.forEach(
+            (item, index) => {
+
+                const row =
+                    document.createElement('div');
+
+                row.className =
+                    'item-row';
+
+                row.dataset.id =
+                    String(item.id);
+
+
+                /*
+                   拖动把手
+                */
+                const dragHandle =
+                    document.createElement('div');
+
+                dragHandle.className =
+                    'drag-handle';
+
+                dragHandle.textContent =
+                    '☰';
+
+                setupDragHandle(
+                    dragHandle,
+                    row
+                );
+
+
+                /*
+                   中间内容
+                */
+                const left =
+                    document.createElement('div');
+
+                left.className =
+                    'item-left';
+
+
+                const badge =
+                    document.createElement('span');
+
+                badge.className =
+                    'type-badge';
+
+                badge.style.backgroundColor =
+                    customColors[
+                        index %
+                        customColors.length
+                    ];
+
+                badge.textContent =
+                    item.type === 'todo'
+                        ? '待办'
+                        : '笔记';
+
+
+                left.appendChild(
+                    badge
+                );
+
+
+                /*
+                   Todo checkbox
+                */
+                if (
+                    item.type === 'todo'
+                ) {
+
+                    const checkbox =
+                        document.createElement('input');
+
+                    checkbox.type =
+                        'checkbox';
+
+                    checkbox.checked =
+                        !!item.completed;
+
+                    checkbox.style.width =
+                        '18px';
+
+                    checkbox.style.height =
+                        '18px';
+
+
+                    checkbox.addEventListener(
+                        'click',
+                        e =>
+                            e.stopPropagation()
+                    );
+
+
+                    checkbox.addEventListener(
+                        'change',
+                        () => {
+
+                            item.completed =
+                                checkbox.checked;
+
+                            saveDB();
+
+                            renderSheetItems(
+                                dateStr
+                            );
+
+                            render();
+                        }
+                    );
+
+
+                    left.appendChild(
+                        checkbox
+                    );
+                }
+
+
+                /*
+                   可点击编辑区域
+                */
+                const clickArea =
+                    document.createElement('div');
+
+                clickArea.className =
+                    'item-click-area';
+
+
+                const txt =
+                    document.createElement('span');
+
+                txt.className =
+                    `item-text ${
+                        item.completed
+                            ? 'done'
+                            : ''
+                    }`;
+
+                txt.textContent =
+                    item.title;
+
+
+                clickArea.appendChild(
+                    txt
+                );
+
+
+                clickArea.addEventListener(
+                    'click',
+                    () =>
+                        startEditItem(
+                            item.id
+                        )
+                );
+
+
+                left.appendChild(
+                    clickArea
+                );
+
+
+                /*
+                   删除
+                */
+                const delBtn =
+                    document.createElement('button');
+
+                delBtn.className =
+                    'item-delete-btn';
+
+                delBtn.textContent =
+                    '删除';
+
+
+                delBtn.addEventListener(
+                    'click',
+                    e => {
+
+                        e.stopPropagation();
+
+
+                        const ok =
+                            confirm(
+                                `确定删除“${item.title}”吗？`
+                            );
+
+
+                        if (!ok) return;
+
+
+                        db =
+                            db.filter(
+                                x =>
+                                    x.id !==
+                                    item.id
+                            );
+
+
+                        if (
+                            editingItemId ===
+                            item.id
+                        ) {
+                            resetEditMode();
+                        }
+
+
+                        normalizeOrdersForDate(
+                            dateStr
+                        );
+
+                        saveDB();
+
+                        renderSheetItems(
+                            dateStr
+                        );
+
+                        render();
                     }
-                });
+                );
 
-                monthBlock.appendChild(calContainer);
-                wrapper.appendChild(monthBlock);
-                iterator.setMonth(iterator.getMonth() + 1);
+
+                row.appendChild(
+                    dragHandle
+                );
+
+                row.appendChild(
+                    left
+                );
+
+                row.appendChild(
+                    delBtn
+                );
+
+
+                sheetContent.appendChild(
+                    row
+                );
             }
-            viewContainer.appendChild(wrapper);
+        );
+    }
+
+
+    /* =========================================================
+       模块 11：编辑
+    ========================================================= */
+
+    function startEditItem(
+        itemId
+    ) {
+
+        const item =
+            db.find(
+                x =>
+                    x.id === itemId
+            );
+
+
+        if (!item) return;
+
+
+        editingItemId =
+            item.id;
+
+
+        itemInput.value =
+            item.title;
+
+
+        document
+            .querySelectorAll(
+                '.form-type-btn'
+            )
+            .forEach(btn => {
+
+                btn.classList.toggle(
+                    'active',
+                    btn.dataset.type ===
+                        item.type
+                );
+            });
+
+
+        saveItemBtn.textContent =
+            '保存修改';
+
+        cancelEditBtn.classList.add(
+            'visible'
+        );
+
+        editHint.classList.add(
+            'visible'
+        );
+
+
+        itemInput.focus();
+
+
+        /*
+           手机键盘弹出后，
+           让编辑框保持可见。
+        */
+        setTimeout(() => {
+
+            itemInput.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest'
+            });
+
+        }, 100);
+    }
+
+
+    function resetEditMode() {
+
+        editingItemId = null;
+
+        itemInput.value = '';
+
+        saveItemBtn.textContent =
+            '保存';
+
+        cancelEditBtn.classList.remove(
+            'visible'
+        );
+
+        editHint.classList.remove(
+            'visible'
+        );
+
+
+        document
+            .querySelectorAll(
+                '.form-type-btn'
+            )
+            .forEach(btn =>
+                btn.classList.remove(
+                    'active'
+                )
+            );
+
+
+        const todoBtn =
+            document.querySelector(
+                '.form-type-btn[data-type="todo"]'
+            );
+
+
+        if (todoBtn) {
+            todoBtn.classList.add(
+                'active'
+            );
         }
+    }
 
-        // === 【逻辑模块 5：Bottom Sheet 抽屉事件】 ===
-        function openBottomSheet(dateStr) {
-            currentTargetDateStr = dateStr;
-            sheetTitle.textContent = `${dateStr} 安排`;
-            renderSheetItems(dateStr);
-            sheetOverlay.classList.add('open');
-            bottomSheet.classList.add('open');
-        }
 
-        function closeBottomSheet() {
-            sheetOverlay.classList.remove('open');
-            bottomSheet.classList.remove('open');
-            itemInput.value = '';
-        }
+    /* =========================================================
+       模块 12：拖动调整顺序
+    ========================================================= */
 
-        function renderSheetItems(dateStr) {
-            sheetContent.innerHTML = '';
-            const items = queryItemsByDate(dateStr);
+    function setupDragHandle(
+        handle,
+        row
+    ) {
 
-            if (items.length === 0) {
-                sheetContent.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">这一天很空闲~</div>`;
+        handle.addEventListener(
+            'pointerdown',
+            e => {
+
+                e.preventDefault();
+
+                draggingRow =
+                    row;
+
+                draggingRow.classList.add(
+                    'dragging'
+                );
+
+
+                try {
+                    handle.setPointerCapture(
+                        e.pointerId
+                    );
+                } catch (_) {}
+            }
+        );
+
+
+        handle.addEventListener(
+            'pointermove',
+            e => {
+
+                if (!draggingRow) {
+                    return;
+                }
+
+
+                e.preventDefault();
+
+
+                const rows =
+                    [
+                        ...sheetContent
+                            .querySelectorAll(
+                                '.item-row:not(.dragging)'
+                            )
+                    ];
+
+
+                /*
+                   找到当前手指所在位置
+                   最接近的行。
+                */
+                let targetRow = null;
+
+
+                for (
+                    const candidate of rows
+                ) {
+
+                    const rect =
+                        candidate
+                            .getBoundingClientRect();
+
+
+                    if (
+                        e.clientY >=
+                            rect.top &&
+                        e.clientY <=
+                            rect.bottom
+                    ) {
+
+                        targetRow =
+                            candidate;
+
+                        break;
+                    }
+                }
+
+
+                if (!targetRow) {
+
+                    /*
+                       手指拖到列表最上面
+                    */
+                    if (
+                        rows.length &&
+                        e.clientY <
+                            rows[0]
+                                .getBoundingClientRect()
+                                .top
+                    ) {
+
+                        sheetContent.insertBefore(
+                            draggingRow,
+                            rows[0]
+                        );
+
+                        return;
+                    }
+
+
+                    /*
+                       手指拖到列表最下面
+                    */
+                    if (
+                        rows.length &&
+                        e.clientY >
+                            rows[
+                                rows.length - 1
+                            ]
+                                .getBoundingClientRect()
+                                .bottom
+                    ) {
+
+                        sheetContent.appendChild(
+                            draggingRow
+                        );
+
+                        return;
+                    }
+
+
+                    return;
+                }
+
+
+                const rect =
+                    targetRow
+                        .getBoundingClientRect();
+
+                const middle =
+                    rect.top +
+                    rect.height / 2;
+
+
+                if (
+                    e.clientY <
+                    middle
+                ) {
+
+                    sheetContent.insertBefore(
+                        draggingRow,
+                        targetRow
+                    );
+
+                } else {
+
+                    sheetContent.insertBefore(
+                        draggingRow,
+                        targetRow.nextSibling
+                    );
+                }
+            }
+        );
+
+
+        const finishDrag =
+            () => {
+
+                if (!draggingRow) {
+                    return;
+                }
+
+
+                draggingRow.classList.remove(
+                    'dragging'
+                );
+
+                draggingRow = null;
+
+
+                saveCurrentDOMOrder();
+            };
+
+
+        handle.addEventListener(
+            'pointerup',
+            finishDrag
+        );
+
+        handle.addEventListener(
+            'pointercancel',
+            finishDrag
+        );
+    }
+
+
+    /*
+       根据当前 DOM 顺序，
+       把 order 写回数据库。
+    */
+    function saveCurrentDOMOrder() {
+
+        const rows =
+            [
+                ...sheetContent
+                    .querySelectorAll(
+                        '.item-row'
+                    )
+            ];
+
+
+        rows.forEach(
+            (row, index) => {
+
+                const id =
+                    Number(
+                        row.dataset.id
+                    );
+
+
+                const item =
+                    db.find(
+                        x =>
+                            x.id === id
+                    );
+
+
+                if (item) {
+                    item.order = index;
+                }
+            }
+        );
+
+
+        saveDB();
+
+        /*
+           重新渲染，
+           更新颜色顺序。
+        */
+        renderSheetItems(
+            currentTargetDateStr
+        );
+
+        render();
+    }
+
+
+    function normalizeOrdersForDate(
+        dateStr
+    ) {
+
+        const items =
+            queryItemsByDate(
+                dateStr
+            );
+
+
+        items.forEach(
+            (item, index) => {
+                item.order = index;
+            }
+        );
+    }
+
+
+    /* =========================================================
+       模块 13：导出备份
+    ========================================================= */
+
+    function exportData() {
+
+        const backup = {
+
+            version: 2,
+
+            exportedAt:
+                new Date().toISOString(),
+
+            app:
+                'calendar-todo',
+
+            items:
+                db
+        };
+
+
+        const json =
+            JSON.stringify(
+                backup,
+                null,
+                2
+            );
+
+
+        const blob =
+            new Blob(
+                [json],
+                {
+                    type:
+                        'application/json'
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const a =
+            document.createElement(
+                'a'
+            );
+
+
+        const today =
+            formatDateStr(
+                new Date()
+            );
+
+
+        a.href = url;
+
+        a.download =
+            `calendar-todo-backup-${today}.json`;
+
+
+        document.body.appendChild(
+            a
+        );
+
+        a.click();
+
+        a.remove();
+
+
+        URL.revokeObjectURL(
+            url
+        );
+    }
+
+
+    /* =========================================================
+       模块 14：导入备份
+    ========================================================= */
+
+    function importData(
+        file
+    ) {
+
+        if (!file) return;
+
+
+        const reader =
+            new FileReader();
+
+
+        reader.onload =
+            event => {
+
+                try {
+
+                    const data =
+                        JSON.parse(
+                            event.target.result
+                        );
+
+
+                    /*
+                       支持两种格式：
+
+                       1. 新版：
+                          {
+                              version: 2,
+                              items: [...]
+                          }
+
+                       2. 直接数组：
+                          [...]
+                    */
+                    let importedItems;
+
+
+                    if (
+                        Array.isArray(
+                            data
+                        )
+                    ) {
+
+                        importedItems =
+                            data;
+
+                    } else if (
+                        Array.isArray(
+                            data.items
+                        )
+                    ) {
+
+                        importedItems =
+                            data.items;
+
+                    } else {
+
+                        throw new Error(
+                            '无法识别的备份格式'
+                        );
+                    }
+
+
+                    /*
+                       基本合法性检查
+                    */
+                    importedItems =
+                        importedItems.filter(
+                            item =>
+                                item &&
+                                item.date &&
+                                item.title &&
+                                (
+                                    item.type ===
+                                        'todo' ||
+                                    item.type ===
+                                        'note'
+                                )
+                        );
+
+
+                    if (
+                        !importedItems.length
+                    ) {
+
+                        alert(
+                            '这个备份文件中没有有效记录。'
+                        );
+
+                        return;
+                    }
+
+
+                    /*
+                       合并模式。
+
+                       相同 ID：
+                       认为是同一条数据，
+                       用备份中的版本替换当前版本。
+
+                       不同 ID：
+                       直接加入。
+                    */
+                    const map =
+                        new Map();
+
+
+                    db.forEach(
+                        item =>
+                            map.set(
+                                String(
+                                    item.id
+                                ),
+                                item
+                            )
+                    );
+
+
+                    importedItems.forEach(
+                        item => {
+
+                            /*
+                               兼容极旧数据没有 id
+                            */
+                            if (
+                                item.id ===
+                                undefined ||
+                                item.id ===
+                                null
+                            ) {
+
+                                item.id =
+                                    Date.now() +
+                                    Math.floor(
+                                        Math.random() *
+                                        100000
+                                    );
+                            }
+
+
+                            map.set(
+                                String(
+                                    item.id
+                                ),
+                                item
+                            );
+                        }
+                    );
+
+
+                    db =
+                        Array.from(
+                            map.values()
+                        );
+
+
+                    /*
+                       给旧备份补 order
+                    */
+                    normalizeOldData();
+
+
+                    /*
+                       所有日期重新整理顺序
+                    */
+                    const dates =
+                        [
+                            ...new Set(
+                                db.map(
+                                    item =>
+                                        item.date
+                                )
+                            )
+                        ];
+
+
+                    dates.forEach(
+                        date =>
+                            normalizeOrdersForDate(
+                                date
+                            )
+                    );
+
+
+                    saveDB();
+
+                    render();
+
+
+                    if (
+                        bottomSheet.classList.contains(
+                            'open'
+                        )
+                    ) {
+
+                        renderSheetItems(
+                            currentTargetDateStr
+                        );
+                    }
+
+
+                    alert(
+                        `导入成功，共读取 ${importedItems.length} 条记录。`
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        error
+                    );
+
+                    alert(
+                        '导入失败：请选择本应用导出的 JSON 备份文件。'
+                    );
+                }
+
+
+                /*
+                   清空 input，
+                   这样同一个文件可以再次选择。
+                */
+                importFileInput.value =
+                    '';
+            };
+
+
+        reader.readAsText(
+            file
+        );
+    }
+
+
+    /* =========================================================
+       模块 15：全局事件
+    ========================================================= */
+
+    function setupEventListeners() {
+
+        /*
+           月 / 季
+        */
+        document
+            .querySelectorAll(
+                '.switch-btn'
+            )
+            .forEach(btn => {
+
+                btn.addEventListener(
+                    'click',
+                    e => {
+
+                        document
+                            .querySelectorAll(
+                                '.switch-btn'
+                            )
+                            .forEach(
+                                b =>
+                                    b.classList.remove(
+                                        'active'
+                                    )
+                            );
+
+
+                        e.target.classList.add(
+                            'active'
+                        );
+
+
+                        currentView =
+                            e.target.dataset.view;
+
+
+                        render();
+                    }
+                );
+            });
+
+
+        /*
+           上一月 / 下一月
+        */
+        prevBtn.addEventListener(
+            'click',
+            () =>
+                changePeriod(-1)
+        );
+
+        nextBtn.addEventListener(
+            'click',
+            () =>
+                changePeriod(1)
+        );
+
+
+        /*
+           季度日期
+        */
+        qStartInput.addEventListener(
+            'change',
+            e => {
+
+                quarterStartStr =
+                    e.target.value;
+
+
+                if (
+                    currentView ===
+                    'quarter'
+                ) {
+                    render();
+                }
+            }
+        );
+
+
+        qEndInput.addEventListener(
+            'change',
+            e => {
+
+                quarterEndStr =
+                    e.target.value;
+
+
+                if (
+                    currentView ===
+                    'quarter'
+                ) {
+                    render();
+                }
+            }
+        );
+
+
+        /*
+           抽屉
+        */
+        sheetClose.addEventListener(
+            'click',
+            closeBottomSheet
+        );
+
+        sheetOverlay.addEventListener(
+            'click',
+            closeBottomSheet
+        );
+
+
+        /*
+           Todo / Note 类型
+        */
+        document
+            .querySelectorAll(
+                '.form-type-btn'
+            )
+            .forEach(btn => {
+
+                btn.addEventListener(
+                    'click',
+                    e => {
+
+                        document
+                            .querySelectorAll(
+                                '.form-type-btn'
+                            )
+                            .forEach(
+                                b =>
+                                    b.classList.remove(
+                                        'active'
+                                    )
+                            );
+
+
+                        e.target.classList.add(
+                            'active'
+                        );
+                    }
+                );
+            });
+
+
+        /*
+           新增 / 修改
+        */
+        saveItemBtn.addEventListener(
+            'click',
+            saveOrUpdateItem
+        );
+
+
+        /*
+           Enter 保存
+        */
+        itemInput.addEventListener(
+            'keydown',
+            e => {
+
+                if (
+                    e.key ===
+                    'Enter'
+                ) {
+
+                    saveOrUpdateItem();
+                }
+            }
+        );
+
+
+        /*
+           取消编辑
+        */
+        cancelEditBtn.addEventListener(
+            'click',
+            resetEditMode
+        );
+
+
+        /*
+           导出
+        */
+        exportBtn.addEventListener(
+            'click',
+            exportData
+        );
+
+
+        /*
+           导入
+        */
+        importBtn.addEventListener(
+            'click',
+            () =>
+                importFileInput.click()
+        );
+
+
+        importFileInput.addEventListener(
+            'change',
+            e => {
+
+                const file =
+                    e.target.files[0];
+
+                importData(file);
+            }
+        );
+
+
+        /*
+           主日历左右滑动切月
+        */
+        const mainContainer =
+            document.getElementById(
+                'mainContainer'
+            );
+
+
+        mainContainer.addEventListener(
+            'touchstart',
+            e => {
+
+                touchStartX =
+                    e.changedTouches[0]
+                        .screenX;
+
+                touchStartY =
+                    e.changedTouches[0]
+                        .screenY;
+
+            },
+            {
+                passive: true
+            }
+        );
+
+
+        mainContainer.addEventListener(
+            'touchend',
+            e => {
+
+                const diffX =
+                    e.changedTouches[0]
+                        .screenX -
+                    touchStartX;
+
+
+                const diffY =
+                    e.changedTouches[0]
+                        .screenY -
+                    touchStartY;
+
+
+                if (
+                    Math.abs(diffX) >
+                        60 &&
+                    Math.abs(diffY) <
+                        40
+                ) {
+
+                    if (
+                        diffX > 0
+                    ) {
+
+                        changePeriod(-1);
+
+                    } else {
+
+                        changePeriod(1);
+                    }
+                }
+            },
+            {
+                passive: true
+            }
+        );
+    }
+
+
+    /* =========================================================
+       模块 16：新增或修改记录
+    ========================================================= */
+
+    function saveOrUpdateItem() {
+
+        const text =
+            itemInput
+                .value
+                .trim();
+
+
+        if (!text) return;
+
+
+        const activeBtn =
+            document.querySelector(
+                '.form-type-btn.active'
+            );
+
+
+        const activeType =
+            activeBtn.dataset.type;
+
+
+        /*
+           编辑模式
+        */
+        if (
+            editingItemId !== null
+        ) {
+
+            const item =
+                db.find(
+                    x =>
+                        x.id ===
+                        editingItemId
+                );
+
+
+            if (!item) {
+                resetEditMode();
                 return;
             }
 
-            items.forEach((item, index) => {
-                const row = document.createElement('div');
-                row.className = 'item-row';
 
-                const left = document.createElement('div');
-                left.className = 'item-left';
+            item.title =
+                text;
 
-                const badge = document.createElement('span');
-                badge.className = 'type-badge';
-                // 核心：抽屉内的标签颜色同样按照严格的顺序循环匹配
-                badge.style.backgroundColor = customColors[index % customColors.length];
-                badge.textContent = item.type === 'todo' ? '待办' : '笔记';
-                left.appendChild(badge);
+            item.type =
+                activeType;
 
-                if (item.type === 'todo') {
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.checked = item.completed;
-                    checkbox.style.width = '18px';
-                    checkbox.style.height = '18px';
-                    checkbox.addEventListener('change', () => {
-                        item.completed = checkbox.checked;
-                        saveDB(); renderSheetItems(dateStr); render(); 
-                    });
-                    left.appendChild(checkbox);
-                }
 
-                const txt = document.createElement('span');
-                txt.className = `item-text ${item.completed ? 'done' : ''}`;
-                txt.textContent = item.title;
-                left.appendChild(txt);
+            /*
+               Note 没有完成状态。
+            */
+            if (
+                activeType ===
+                'note'
+            ) {
 
-                const delBtn = document.createElement('button');
-                delBtn.className = 'item-delete-btn';
-                delBtn.textContent = '删除';
-                delBtn.addEventListener('click', () => {
-                    db = db.filter(x => x.id !== item.id);
-                    saveDB(); 
-                    renderSheetItems(dateStr); 
-                    render(); 
-                });
-
-                row.appendChild(left);
-                row.appendChild(delBtn);
-                sheetContent.appendChild(row);
-            });
-        }
-
-        // === 【逻辑模块 6：全局交互事件中心 (含手势)】 ===
-        function setupEventListeners() {
-            document.querySelectorAll('.switch-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                    currentView = e.target.dataset.view;
-                    render();
-                });
-            });
-
-            prevBtn.addEventListener('click', () => changePeriod(-1));
-            nextBtn.addEventListener('click', () => changePeriod(1));
-
-            qStartInput.addEventListener('change', (e) => {
-                quarterStartStr = e.target.value; if(currentView === 'quarter') render();
-            });
-            qEndInput.addEventListener('change', (e) => {
-                quarterEndStr = e.target.value; if(currentView === 'quarter') render();
-            });
-
-            sheetClose.addEventListener('click', closeBottomSheet);
-            sheetOverlay.addEventListener('click', closeBottomSheet);
-
-            document.querySelectorAll('.form-type-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('.form-type-btn').forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                });
-            });
-
-            saveItemBtn.addEventListener('click', () => {
-                const text = itemInput.value.trim();
-                if (!text) return;
-
-                const activeType = document.querySelector('.form-type-btn.active').dataset.type;
-                
-                // 数据存储不再携带 color 字段
-                db.push({
-                    id: Date.now(),
-                    type: activeType,
-                    title: text,
-                    completed: false,
-                    date: currentTargetDateStr
-                });
-
-                itemInput.value = '';
-                saveDB(); 
-                closeBottomSheet(); 
-                render(); 
-            });
-
-            const mainContainer = document.getElementById('mainContainer');
-            mainContainer.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                touchStartY = e.changedTouches[0].screenY;
-            }, { passive: true });
-
-            mainContainer.addEventListener('touchend', (e) => {
-                const diffX = e.changedTouches[0].screenX - touchStartX;
-                const diffY = e.changedTouches[0].screenY - touchStartY;
-                
-                if (Math.abs(diffX) > 60 && Math.abs(diffY) < 40) {
-                    if (diffX > 0) changePeriod(-1); 
-                    else changePeriod(1); 
-                }
-            }, { passive: true });
-        }
-
-        function changePeriod(direction) {
-            if (currentView === 'month') {
-                currentDate.setMonth(currentDate.getMonth() + direction);
-                render();
+                item.completed =
+                    false;
             }
+
+
+            saveDB();
+
+            resetEditMode();
+
+            renderSheetItems(
+                currentTargetDateStr
+            );
+
+            render();
+
+            return;
         }
-    </script>
+
+
+        /*
+           新增模式
+        */
+        db.push({
+
+            id:
+                Date.now(),
+
+            type:
+                activeType,
+
+            title:
+                text,
+
+            completed:
+                false,
+
+            date:
+                currentTargetDateStr,
+
+            order:
+                getNextOrder(
+                    currentTargetDateStr
+                )
+        });
+
+
+        saveDB();
+
+        resetEditMode();
+
+
+        /*
+           保存后不关闭抽屉。
+
+           这样连续添加多条记录更方便。
+        */
+        renderSheetItems(
+            currentTargetDateStr
+        );
+
+        render();
+    }
+
+
+    /* =========================================================
+       模块 17：月份切换
+    ========================================================= */
+
+    function changePeriod(
+        direction
+    ) {
+
+        if (
+            currentView ===
+            'month'
+        ) {
+
+            currentDate.setMonth(
+                currentDate.getMonth() +
+                direction
+            );
+
+            render();
+        }
+    }
+
+</script>
+
 </body>
 </html>
